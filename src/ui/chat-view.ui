@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface domain="ollama-chat">
+  <template class="OllamaChatChatView" parent="GtkBox">
+    <property name="orientation">vertical</property>
+    <child>
+      <object class="GtkStack" id="stack">
+        <property name="vexpand">True</property>
+        <property name="transition-type">crossfade</property>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">welcome</property>
+            <property name="child">
+              <object class="AdwStatusPage">
+                <property name="icon-name">io.github.josh_reimer.OllamaChat-symbolic</property>
+                <property name="title" translatable="yes">Start a Chat</property>
+                <property name="description" translatable="yes">Pick a personality, then write a message below</property>
+                <property name="child">
+                  <object class="AdwClamp">
+                    <property name="maximum-size">360</property>
+                    <property name="child">
+                      <object class="AdwPreferencesGroup">
+                        <child>
+                          <object class="AdwComboRow" id="personality_row">
+                            <property name="title" translatable="yes">_Personality</property>
+                            <property name="use-underline">True</property>
+                          </object>
+                        </child>
+                      </object>
+                    </property>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">no-models</property>
+            <property name="child">
+              <object class="AdwStatusPage" id="no_models_page">
+                <property name="icon-name">network-server-symbolic</property>
+                <property name="title" translatable="yes">Connect a Model</property>
+                <property name="description" translatable="yes">Add an Ollama Cloud API key, or start Ollama or LM Studio on this computer.</property>
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="halign">center</property>
+                    <property name="spacing">12</property>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="label" translatable="yes">_Set Up…</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">app.preferences</property>
+                        <style>
+                          <class name="pill"/>
+                          <class name="suggested-action"/>
+                        </style>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="label" translatable="yes">_Try Again</property>
+                        <property name="use-underline">True</property>
+                        <property name="action-name">app.refresh-models</property>
+                        <style>
+                          <class name="pill"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">messages</property>
+            <property name="child">
+              <object class="GtkOverlay">
+                <property name="child">
+                  <object class="GtkScrolledWindow" id="scroller">
+                    <property name="hscrollbar-policy">never</property>
+                    <property name="child">
+                      <object class="AdwClamp">
+                        <property name="maximum-size">760</property>
+                        <property name="child">
+                          <object class="GtkBox" id="message_box">
+                            <property name="orientation">vertical</property>
+                            <property name="spacing">18</property>
+                            <property name="margin-top">18</property>
+                            <property name="margin-bottom">18</property>
+                            <property name="margin-start">18</property>
+                            <property name="margin-end">18</property>
+                          </object>
+                        </property>
+                      </object>
+                    </property>
+                  </object>
+                </property>
+                <child type="overlay">
+                  <object class="GtkRevealer" id="bottom_revealer">
+                    <property name="halign">center</property>
+                    <property name="valign">end</property>
+                    <property name="margin-bottom">6</property>
+                    <property name="transition-type">crossfade</property>
+                    <property name="child">
+                      <object class="GtkButton" id="bottom_button">
+                        <property name="icon-name">go-down-symbolic</property>
+                        <property name="tooltip-text" translatable="yes">Scroll to Bottom</property>
+                        <style>
+                          <class name="circular"/>
+                          <class name="osd"/>
+                        </style>
+                      </object>
+                    </property>
+                  </object>
+                </child>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="AdwClamp">
+        <property name="maximum-size">784</property>
+        <property name="child">
+          <object class="GtkBox" id="composer">
+            <property name="orientation">vertical</property>
+            <property name="margin-start">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-bottom">12</property>
+            <style>
+              <class name="card"/>
+              <class name="composer"/>
+            </style>
+            <child>
+              <object class="GtkBox" id="edit_bar">
+                <property name="visible">False</property>
+                <property name="spacing">6</property>
+                <child>
+                  <object class="GtkLabel">
+                    <property name="label" translatable="yes">Sending replaces this message and everything after it</property>
+                    <property name="hexpand">True</property>
+                    <property name="xalign">0</property>
+                    <property name="wrap">True</property>
+                    <style>
+                      <class name="caption"/>
+                      <class name="dim-label"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="cancel_edit_button">
+                    <property name="label" translatable="yes">_Cancel</property>
+                    <property name="use-underline">True</property>
+                    <style>
+                      <class name="flat"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwWrapBox" id="attachment_box">
+                <property name="visible">False</property>
+                <property name="child-spacing">6</property>
+                <property name="line-spacing">6</property>
+              </object>
+            </child>
+            <child>
+              <object class="GtkOverlay">
+                <property name="child">
+                  <object class="GtkScrolledWindow">
+                    <property name="hscrollbar-policy">never</property>
+                    <property name="propagate-natural-height">True</property>
+                    <property name="max-content-height">200</property>
+                    <property name="child">
+                      <object class="GtkTextView" id="entry">
+                        <property name="wrap-mode">word-char</property>
+                        <property name="accepts-tab">False</property>
+                        <property name="top-margin">6</property>
+                        <property name="bottom-margin">6</property>
+                        <property name="left-margin">6</property>
+                        <property name="right-margin">6</property>
+                        <accessibility>
+                          <property name="label" translatable="yes">Message</property>
+                        </accessibility>
+                      </object>
+                    </property>
+                  </object>
+                </property>
+                <child type="overlay">
+                  <object class="GtkLabel" id="placeholder">
+                    <property name="label" translatable="yes">Write a message…</property>
+                    <property name="halign">start</property>
+                    <property name="valign">start</property>
+                    <property name="margin-top">6</property>
+                    <property name="margin-start">6</property>
+                    <property name="can-target">False</property>
+                    <style>
+                      <class name="dim-label"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">6</property>
+                <child>
+                  <object class="GtkButton" id="attach_button">
+                    <property name="icon-name">mail-attachment-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Attach Files</property>
+                    <style>
+                      <class name="flat"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkMenuButton" id="tools_button">
+                    <property name="direction">up</property>
+                    <property name="child">
+                      <object class="AdwButtonContent" id="tools_content">
+                        <property name="icon-name">applications-engineering-symbolic</property>
+                        <property name="label" translatable="yes">Tools</property>
+                      </object>
+                    </property>
+                    <style>
+                      <class name="flat"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="usage_label">
+                    <property name="hexpand">True</property>
+                    <property name="xalign">1</property>
+                    <property name="ellipsize">end</property>
+                    <style>
+                      <class name="caption"/>
+                      <class name="dim-label"/>
+                      <class name="numeric"/>
+                    </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="send_button">
+                    <property name="icon-name">go-up-symbolic</property>
+                    <property name="tooltip-text" translatable="yes">Send</property>
+                    <property name="sensitive">False</property>
+                    <style>
+                      <class name="circular"/>
+                      <class name="suggested-action"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </property>
+      </object>
+    </child>
+  </template>
+</interface>

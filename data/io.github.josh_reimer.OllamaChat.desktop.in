@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Ollama Chat
+GenericName=AI Chat
+Comment=Chat with cloud and local language models
+Exec=ollama-chat
+Icon=io.github.josh_reimer.OllamaChat
+Terminal=false
+Type=Application
+Categories=GNOME;GTK;Network;Chat;
+Keywords=AI;LLM;Assistant;LM Studio;Prompt;
+StartupNotify=true
+DBusActivatable=true

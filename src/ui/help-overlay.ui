@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface domain="ollama-chat">
+  <object class="GtkShortcutsWindow" id="help_overlay">
+    <property name="modal">True</property>
+    <child>
+      <object class="GtkShortcutsSection">
+        <property name="section-name">shortcuts</property>
+        <child>
+          <object class="GtkShortcutsGroup">
+            <property name="title" translatable="yes" context="shortcut window">Chats</property>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">New chat</property>
+              <property name="action-name">win.new-chat</property>
+            </object></child>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">Search chats</property>
+              <property name="action-name">win.search</property>
+            </object></child>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">Rename chat</property>
+              <property name="action-name">win.rename-chat</property>
+            </object></child>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">Chat settings</property>
+              <property name="action-name">win.chat-settings</property>
+            </object></child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkShortcutsGroup">
+            <property name="title" translatable="yes" context="shortcut window">Messages</property>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">Send</property>
+              <property name="accelerator">Return</property>
+            </object></child>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">Insert a line break</property>
+              <property name="accelerator">&lt;Shift&gt;Return</property>
+            </object></child>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">Stop the reply</property>
+              <property name="action-name">win.stop</property>
+            </object></child>
+          </object>
+        </child>
+        <child>
+          <object class="GtkShortcutsGroup">
+            <property name="title" translatable="yes" context="shortcut window">General</property>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">Developer mode</property>
+              <property name="action-name">app.developer-mode</property>
+            </object></child>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">Preview next request</property>
+              <property name="action-name">win.preview-prompt</property>
+            </object></child>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">Preferences</property>
+              <property name="action-name">app.preferences</property>
+            </object></child>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">Keyboard shortcuts</property>
+              <property name="action-name">win.show-help-overlay</property>
+            </object></child>
+            <child><object class="GtkShortcutsShortcut">
+              <property name="title" translatable="yes" context="shortcut window">Quit</property>
+              <property name="action-name">app.quit</property>
+            </object></child>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+</interface>

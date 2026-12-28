@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.josh_reimer.OllamaChat</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Ollama Chat</name>
+  <summary>Chat with cloud and local language models</summary>
+  <description>
+    <p>Chat with models that run on Ollama Cloud, on your own Ollama server or in LM Studio. Chats and memories stay on your computer, apart from what is sent to the model you choose.</p>
+    <ul>
+      <li>Set a system prompt and pick or write personalities</li>
+      <li>Let the model remember facts between chats</li>
+      <li>Allow tools such as web search, files, commands and MCP servers, with a confirmation for sensitive ones</li>
+      <li>Attach images and text files</li>
+      <li>Inspect the exact prompt the model sees in developer mode</li>
+    </ul>
+    <p>This app is not affiliated with Ollama or LM Studio.</p>
+  </description>
+  <developer id="io.github.josh_reimer">
+    <name translate="no">Josh Reimer</name>
+  </developer>
+  <launchable type="desktop-id">io.github.josh_reimer.OllamaChat.desktop</launchable>
+  <url type="homepage">https://github.com/Josh-Reimer/ollama-chat</url>
+  <translation type="gettext">ollama-chat</translation>
+  <provides>
+    <binary>ollama-chat</binary>
+  </provides>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.2.1" date="2026-12-28">
+      <description>
+        <p>Models that use up all their tool steps now write an answer instead of stopping silently.</p>
+      </description>
+    </release>
+    <release version="1.2.0" date="2026-12-28">
+      <description>
+        <p>Web search works without an API key, using a built-in SearXNG server. The Tools button opens a menu that shows and changes what the model can use.</p>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-12-27">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

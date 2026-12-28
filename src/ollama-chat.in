@@ -1,0 +1,30 @@
+#!@PYTHON@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import gettext
+import locale
+import os
+import signal
+import sys
+
+PKGDATADIR = "@PKGDATADIR@"
+LOCALEDIR = "@LOCALEDIR@"
+
+sys.path.insert(1, PKGDATADIR)
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+try:
+    locale.setlocale(locale.LC_ALL, "")
+    locale.bindtextdomain("ollama-chat", LOCALEDIR)
+    locale.textdomain("ollama-chat")
+except locale.Error:
+    pass  # an unknown locale should not keep the app from starting
+gettext.bindtextdomain("ollama-chat", LOCALEDIR)
+gettext.textdomain("ollama-chat")
+
+from gi.repository import Gio  # noqa: E402
+
+Gio.Resource.load(os.path.join(PKGDATADIR, "ollama-chat.gresource"))._register()
+
+from ollama_chat.application import main  # noqa: E402
+
+sys.exit(main())

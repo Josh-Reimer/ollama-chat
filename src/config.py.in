@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+APP_ID = "@APP_ID@"
+VERSION = "@VERSION@"
+SEARXNG_DIR = "@SEARXNG_DIR@"
+RESOURCE_PATH = "/io/github/josh_reimer/OllamaChat"

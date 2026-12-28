@@ -1,0 +1,12 @@
+/build/
+/_build/
+/.run/
+__pycache__/
+/debian/.debhelper/
+/debian/files
+/debian/ollama-chat/
+/debian/*.substvars
+/debian/debhelper-build-stamp
+/obj-*/
+/src/config.py
+/dist/

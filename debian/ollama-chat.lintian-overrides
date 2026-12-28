@@ -1,0 +1,5 @@
+# curl_cffi needs curl-impersonate, a patched curl that is not packaged in Debian.
+# SearXNG does not work without it. See vendor/update.sh.
+ollama-chat: embedded-library * [usr/lib/ollama-chat/searxng/curl_cffi/_wrapper.abi3.so]
+# Unmodified upstream file, always run as "python3 -m searx.webapp".
+ollama-chat: unusual-interpreter python [usr/lib/ollama-chat/searxng/searx/webapp.py]

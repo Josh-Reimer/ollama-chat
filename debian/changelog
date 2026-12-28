@@ -1,0 +1,25 @@
+ollama-chat (1.2.1) unstable; urgency=medium
+
+  * Ask for an answer when a model runs out of tool steps or replies with
+    nothing, and offer to continue if there still is none.
+
+ -- Josh Reimer <98061271+Josh-Reimer@users.noreply.github.com>  Mon, 28 Dec 2026 14:35:28 -0000
+
+ollama-chat (1.2.0) unstable; urgency=medium
+
+  * Bundle a SearXNG server and use it for web search by default.
+  * Open a menu from the Tools button and show when tools are on.
+
+ -- Josh Reimer <98061271+Josh-Reimer@users.noreply.github.com>  Mon, 28 Dec 2026 14:23:30 -0000
+
+ollama-chat (1.1.0) unstable; urgency=medium
+
+  * Add SearXNG as a web search service.
+
+ -- Josh Reimer <98061271+Josh-Reimer@users.noreply.github.com>  Sun, 27 Dec 2026 19:16:09 -0000
+
+ollama-chat (1.0.0) unstable; urgency=medium
+
+  * Initial release.
+
+ -- Josh Reimer <98061271+Josh-Reimer@users.noreply.github.com>  Sun, 27 Dec 2026 12:00:00 +0000

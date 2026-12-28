@@ -1,0 +1,70 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: ollama-chat
+Source: https://github.com/Josh-Reimer/ollama-chat
+
+Files: *
+Copyright: 2026 Josh Reimer
+License: GPL-3+
+
+Files: data/*.metainfo.xml.in
+Copyright: 2026 Josh Reimer
+License: CC0-1.0
+
+Files: vendor/searxng/*
+Copyright: 2013-2021 Adam Tauber and the searx contributors
+           2021-2026 Markus Heiser and the SearXNG contributors
+License: AGPL-3+
+Comment: Copy of https://github.com/searxng/searxng, see vendor/update.sh. All
+ contributors are listed in vendor/searxng/AUTHORS.rst.
+
+Files: vendor/searxng/curl_cffi*
+Copyright: 2018 multippt
+           2022 curl_cffi developers
+License: Expat
+Comment: Binary release from https://pypi.org/project/curl-cffi/. It contains
+ curl-impersonate, which includes curl and BoringSSL.
+
+Files: vendor/searxng/valkey*
+Copyright: 2022-2023 Redis, inc.
+           2024 valkey-py contributors
+License: Expat
+
+License: AGPL-3+
+ This program is free software: you can redistribute it and/or modify it under
+ the terms of the GNU Affero General Public License as published by the Free
+ Software Foundation, either version 3 of the License, or (at your option) any
+ later version.
+ .
+ The full text is in /usr/lib/ollama-chat/searxng/LICENSE.
+
+License: Expat
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify it under
+ the terms of the GNU General Public License as published by the Free Software
+ Foundation, either version 3 of the License, or (at your option) any later
+ version.
+ .
+ On Debian systems, the full text of the GNU General Public License version 3
+ can be found in the file /usr/share/common-licenses/GPL-3.
+
+License: CC0-1.0
+ On Debian systems, the full text of the CC0 1.0 Universal license can be found
+ in the file /usr/share/common-licenses/CC0-1.0.

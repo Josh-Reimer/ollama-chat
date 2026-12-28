@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="ollama-chat">
+  <schema id="io.github.josh_reimer.OllamaChat" path="/io/github/josh_reimer/OllamaChat/">
+    <key name="cloud-enabled" type="b">
+      <default>true</default>
+      <summary>Offer models from Ollama Cloud</summary>
+    </key>
+    <key name="ollama-enabled" type="b">
+      <default>true</default>
+      <summary>Offer models from an Ollama server</summary>
+    </key>
+    <key name="ollama-url" type="s">
+      <default>'http://localhost:11434'</default>
+      <summary>Address of the Ollama server</summary>
+    </key>
+    <key name="lmstudio-enabled" type="b">
+      <default>false</default>
+      <summary>Offer models from LM Studio</summary>
+    </key>
+    <key name="lmstudio-url" type="s">
+      <default>'http://localhost:1234'</default>
+      <summary>Address of the LM Studio server</summary>
+    </key>
+    <key name="last-provider" type="s">
+      <default>''</default>
+      <summary>Provider used for new chats</summary>
+    </key>
+    <key name="last-model" type="s">
+      <default>''</default>
+      <summary>Model used for new chats</summary>
+    </key>
+    <key name="system-prompt" type="s">
+      <default>'You are a helpful assistant. Format answers with Markdown when it helps.'</default>
+      <summary>Default system prompt</summary>
+    </key>
+    <key name="personality" type="s">
+      <default>''</default>
+      <summary>Personality used for new chats</summary>
+    </key>
+    <key name="include-date" type="b">
+      <default>true</default>
+      <summary>Tell the model today’s date</summary>
+    </key>
+    <key name="auto-title" type="b">
+      <default>true</default>
+      <summary>Let the model name new chats</summary>
+    </key>
+    <key name="context-length" type="i">
+      <range min="1024" max="1048576"/>
+      <default>8192</default>
+      <summary>Context length for local Ollama models, in tokens</summary>
+    </key>
+    <key name="tools-by-default" type="b">
+      <default>false</default>
+      <summary>Turn on tools in new chats</summary>
+    </key>
+    <key name="disabled-tools" type="as">
+      <default>['write_file', 'run_command']</default>
+      <summary>Built-in tools that are never offered to the model</summary>
+    </key>
+    <key name="search-provider" type="s">
+      <choices>
+        <choice value="bundled"/>
+        <choice value="ollama"/>
+        <choice value="searxng"/>
+      </choices>
+      <default>'bundled'</default>
+      <summary>Service used by the web search tool</summary>
+    </key>
+    <key name="searxng-url" type="s">
+      <default>'http://localhost:8080'</default>
+      <summary>Address of a separate SearXNG server</summary>
+    </key>
+    <key name="max-tool-rounds" type="i">
+      <range min="1" max="50"/>
+      <default>8</default>
+      <summary>How often the model may use tools before it has to answer</summary>
+    </key>
+    <key name="memory-enabled" type="b">
+      <default>true</default>
+      <summary>Include saved memories in chats</summary>
+    </key>
+    <key name="memory-tools" type="b">
+      <default>true</default>
+      <summary>Let the model save and delete memories</summary>
+    </key>
+    <key name="developer-mode" type="b">
+      <default>false</default>
+      <summary>Show the prompts and requests sent to the model</summary>
+    </key>
+    <key name="window-width" type="i"><default>1100</default></key>
+    <key name="window-height" type="i"><default>740</default></key>
+    <key name="window-maximized" type="b"><default>false</default></key>
+  </schema>
+</schemalist>
