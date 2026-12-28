@@ -32,6 +32,11 @@ for line in sys.stdin:
             "content": [{"type": "text", "text": "echo: " + text}],
             "isError": text == "fail",
         }
+        if text in ("data", "file"):
+            data = {"guests": [{"name": "Ann"}, {"name": "Bo"}], "open": True}
+            result["content"][0]["text"] = json.dumps(data)
+            if text == "data":
+                result["structuredContent"] = data
     print(
         json.dumps({"jsonrpc": "2.0", "id": message["id"], "result": result}),
         flush=True,

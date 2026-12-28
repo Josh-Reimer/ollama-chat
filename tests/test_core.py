@@ -358,6 +358,10 @@ class McpTest(unittest.TestCase):
             self.assertEqual(await box.run(found[0], {"text": "x"}), ("echo: x", False))
             _text, failed = await box.run(found[0], {"text": "fail"})
             self.assertTrue(failed)
+            text, _failed = await box.run(found[0], {"text": "data"})
+            self.assertEqual(text, "guests.1.name: Ann\nguests.2.name: Bo\nopen: yes")
+            text, _failed = await box.run(found[0], {"text": "file"})
+            self.assertTrue(text.startswith('{"guests"'))  # not declared as data
             self.assertEqual(len(manager.errors), 1)
             manager.stop()
 

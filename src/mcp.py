@@ -136,11 +136,21 @@ class McpServer:
             part.get("text", f"[{part.get('type', 'unknown')} content]")
             for part in result.get("content", [])
         )
-        if not text and "structuredContent" in result:
-            text = encode_fields(result["structuredContent"])
+        data = result.get("structuredContent")
+        if data and (not text or _is_json_of(text, data)):
+            text = encode_fields(data)
         if result.get("isError"):
             raise McpError(text or "The tool failed")
         return text
+
+
+def _is_json_of(text, data):
+    """Whether the text only repeats the data. Other JSON, such as the contents of a
+    file, must reach the model unchanged."""
+    try:
+        return json.loads(text) == data
+    except ValueError:
+        return False
 
 
 class McpManager:

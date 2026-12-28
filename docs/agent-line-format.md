@@ -1,7 +1,7 @@
 # Agent Line Format
 
-An experiment: the model and the app exchange tools, calls and results as plain lines of
-text instead of JSON. The code is in `src/alf.py`.
+The model and the app exchange tools, calls and results as plain lines of text instead of
+JSON. This is the only tool format, for every model. The code is in `src/alf.py`.
 
 ## Tools
 
@@ -57,7 +57,8 @@ The number is random, so text from a web page cannot pretend to end the result.
 - The HTTP requests to Ollama and LM Studio, which accept nothing else. The model does not
   see them.
 - The connection to MCP servers, whose protocol is JSON. Their tools are translated.
-  Results are passed on as they are, so a server that returns JSON text still does.
+  Structured results are translated too. Other text is passed on as it is, because it may
+  be the contents of a JSON file, which the model has to see exactly.
 - The app's own database.
 
 ## Differences from native tool calling
