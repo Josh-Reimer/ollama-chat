@@ -80,6 +80,7 @@ the format was adjusted after a first round with six of these tasks.
 | gemma4:31b (cloud) | 16/16 | 16/16 | 676 | 676 |
 | gpt-oss:120b (cloud) | 14/16 | 14/16 | 659 | 462 |
 | gpt-oss:20b | 15/16 | 14/16 | 659 | 462 |
+| qwen3:8b | 14/16 | 15/16 | 605 | 714 |
 | mistral:7b | 7/16 | 6/16 | 690 | 723 |
 | llama3.2:1b | 6/16 | 4/16 | 613 | 701 |
 | qwen3:0.6b | 6/16 | 9/16 | 605 | 714 |
