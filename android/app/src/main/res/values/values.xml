@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ollama Chat</string>
+    <color name="ic_background">#1A5FB4</color>
+    <style name="Theme.OllamaChat" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
