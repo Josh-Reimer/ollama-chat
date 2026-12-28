@@ -17,4 +17,5 @@ sed "s|@APP_ID@|$id|; s|@VERSION@|$version|; s|@SEARXNG_DIR@|$PWD/vendor|" src/c
 sed "s|@PKGDATADIR@|$out|; s|@LOCALEDIR@|$out/share/locale|" src/ollama-chat.in > "$out/ollama-chat"
 
 export XDG_DATA_DIRS="$out/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export OLLAMA_CHAT_PROFILE="${OLLAMA_CHAT_PROFILE-experiment}"
 exec python3 "$out/ollama-chat" "$@"

@@ -165,26 +165,17 @@ class ChatView(Gtk.Box):
             self.app.store.save_conversation(self.conv, touch=False)
 
     @property
-    def can_use_tools(self):
-        model = self.model
-        return model is None or model.capabilities is None or model.supports("tools")
-
-    @property
     def tools_enabled(self):
         return self.conv.options.get("tools", False)
 
     def _update_tools_button(self):
-        active = self.tools_enabled and self.can_use_tools
+        active = self.tools_enabled
         self.tools_content.set_label(_("Tools On") if active else _("Tools"))
         if active:
             self.tools_button.add_css_class("tools-on")
         else:
             self.tools_button.remove_css_class("tools-on")
-        self.tools_button.set_tooltip_text(
-            _("Choose Tools")
-            if self.can_use_tools
-            else _("This model cannot use tools")
-        )
+        self.tools_button.set_tooltip_text(_("Choose Tools"))
 
     def set_tools_enabled(self, enabled):
         self.conv.options["tools"] = enabled

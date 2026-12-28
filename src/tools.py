@@ -6,7 +6,6 @@ only run after the user approves the call.
 """
 
 import ast
-import json
 import math
 import operator
 import os
@@ -18,6 +17,7 @@ from gettext import gettext as _
 
 from gi.repository import Gio, GLib
 
+from . import alf
 from .net import NetError, finish, run_in_thread
 from .providers import CLOUD_URL, clean_url
 from .searxng import SearxngError, SearxngServer
@@ -40,16 +40,6 @@ class Tool:
     sensitive: bool = False
     subtitle: str = ""
     server: str = ""  # set for tools from an MCP server
-
-    def definition(self):
-        return {
-            "type": "function",
-            "function": {
-                "name": self.name,
-                "description": self.description,
-                "parameters": self.parameters,
-            },
-        }
 
 
 def _schema(required=(), **properties):
@@ -422,8 +412,6 @@ class ToolBox:
     async def run(self, tool, arguments):
         """Run a tool. Returns (text, is_error); failures go back to the model."""
         try:
-            if "_invalid_json" in arguments:
-                raise ToolError("the arguments were not valid JSON")
             allowed = tool.parameters.get("properties", {})
             missing = [
                 name
@@ -447,4 +435,4 @@ def describe_call(arguments):
         value = next(iter(arguments.values()))
         if isinstance(value, str):
             return value
-    return json.dumps(arguments, indent=2, ensure_ascii=False)
+    return alf.encode_fields(arguments)

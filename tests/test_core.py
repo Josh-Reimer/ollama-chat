@@ -382,13 +382,6 @@ class ProviderTest(unittest.TestCase):
                     ndjson(
                         {"message": {"thinking": "hm"}},
                         {"message": {"content": "hé"}},
-                        {
-                            "message": {
-                                "tool_calls": [
-                                    {"function": {"name": "t", "arguments": {"a": 1}}}
-                                ]
-                            }
-                        },
                         done,
                     ),
                 )
@@ -398,8 +391,7 @@ class ProviderTest(unittest.TestCase):
         request = ChatRequest("m", [], options={"num_ctx": 1, "top_p": 0.5})
         events = run(self.collect(provider, request))
         self.assertEqual(events[:2], [("thinking", "hm"), ("content", "hé")])
-        self.assertEqual(events[2][1]["arguments"], {"a": 1})
-        self.assertEqual(events[3][1]["tokens_per_second"], 10)
+        self.assertEqual(events[2][1]["tokens_per_second"], 10)
         _path, body, headers = server.requests[0]
         self.assertEqual(body["options"], {"top_p": 0.5})
         self.assertEqual(headers["Authorization"], "Bearer KEY")
@@ -427,9 +419,6 @@ class ProviderTest(unittest.TestCase):
         def delta(finish=None, **values):
             return {"choices": [{"delta": values, "finish_reason": finish}]}
 
-        def call(**function):
-            return [{"index": 0, "function": function}]
-
         server = self.serve(
             {
                 "/api/v0/models": (
@@ -452,10 +441,8 @@ class ProviderTest(unittest.TestCase):
                     200,
                     sse(
                         delta(reasoning_content="hm"),
-                        delta(content="hi", tool_calls=[]),
-                        delta(tool_calls=call(name="t", arguments='{"a"')),
-                        delta(tool_calls=call(arguments=": 1}")),
-                        delta(finish="tool_calls"),
+                        delta(content="hi"),
+                        delta(finish="stop"),
                         {"choices": [], "usage": {"completion_tokens": 5}},
                     ),
                 ),
@@ -465,23 +452,13 @@ class ProviderTest(unittest.TestCase):
         models = run(provider.list_models())
         self.assertEqual([m.name for m in models], ["v"])
         self.assertEqual(models[0].capabilities, {"completion", "tools", "vision"})
-        used = {"id": "1", "name": "t", "arguments": {"a": 1}}
-        messages = [
-            {"role": "user", "content": "x", "images": ["/9j/abc"]},
-            {"role": "assistant", "content": "", "tool_calls": [used]},
-            {"role": "tool", "content": "r", "tool_name": "t", "tool_call_id": "1"},
-        ]
+        messages = [{"role": "user", "content": "x", "images": ["/9j/abc"]}]
         events = run(self.collect(provider, ChatRequest("v", messages)))
-        self.assertEqual(
-            [kind for kind, _v in events], ["thinking", "content", "tool_call", "stats"]
-        )
-        self.assertEqual(events[2][1]["arguments"], {"a": 1})
+        self.assertEqual([k for k, _v in events], ["thinking", "content", "stats"])
         sent = server.requests[1][1]["messages"]
         self.assertTrue(
             sent[0]["content"][1]["image_url"]["url"].startswith("data:image/jpeg")
         )
-        self.assertEqual(sent[1]["tool_calls"][0]["function"]["arguments"], '{"a": 1}')
-        self.assertEqual(sent[2]["tool_call_id"], "1")
 
 
 class CancelTest(unittest.TestCase):
@@ -543,9 +520,7 @@ class CancelTest(unittest.TestCase):
 
 class EngineTest(unittest.TestCase):
     def test_tool_loop(self):
-        call = {
-            "function": {"name": "run_command", "arguments": {"command": "echo hey"}}
-        }
+        call = "Let me see.\n\n@call run_command\ncommand: echo hey\n@end"
         end = {"done": True}
         for allow in True, False:
             server = FakeServer(
@@ -557,7 +532,7 @@ class EngineTest(unittest.TestCase):
                         '"model_info": {"x.context_length": 4096}}',
                     ),
                     "/api/chat": [
-                        (200, ndjson({"message": {"tool_calls": [call]}}, end)),
+                        (200, ndjson({"message": {"content": call}}, end)),
                         (200, ndjson({"message": {"content": "done"}}, end)),
                     ],
                 }
@@ -591,11 +566,14 @@ class EngineTest(unittest.TestCase):
             self.assertEqual(body["options"]["num_ctx"], 4096)
             self.assertEqual(
                 [m["role"] for m in body["messages"]],
-                ["system", "user", "assistant", "tool"],
+                ["system", "user", "assistant", "user"],
             )
-            names = {t["function"]["name"] for t in body["tools"]}
-            self.assertIn("save_memory", names)
-            self.assertNotIn("web_search", names)  # there is no API key
+            self.assertNotIn("tools", body)
+            system, _user, sent_call, result = (m["content"] for m in body["messages"])
+            self.assertEqual(sent_call, call)
+            self.assertRegex(result, r"^@result run_command #\w+\n")
+            self.assertIn("@call save_memory", system)
+            self.assertNotIn("@call web_search", system)  # there is no API key
             self.assertEqual(log.records.get_n_items(), 2)
 
     def reply(self, *answers, limit=2):
@@ -630,17 +608,17 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(store.messages(conv.id), history)
         return history, [r[1] for r in server.requests if r[0] == "/api/chat"]
 
-    CALL = {"tool_calls": [{"function": {"name": "get_current_time", "arguments": {}}}]}
+    CALL = {"content": "@call get_current_time\n@end\n"}
 
     def test_answers_after_the_last_step(self):
         history, bodies = self.reply(self.CALL, self.CALL, {"content": "answer"})
         self.assertEqual(history[-1].content, "answer")
-        self.assertEqual([("tools" in b) for b in bodies], [True, True, False])
+        self.assertEqual(len({b["messages"][0]["content"] for b in bodies}), 1)
         self.assertIn("no tool calls left", bodies[2]["messages"][-1]["content"])
         self.assertNotIn("no tool calls left", json.dumps(bodies[1]))
 
     def test_tool_call_after_the_last_step_is_retried(self):
-        stray = self.CALL | {"content": "Let me look once more"}
+        stray = {"content": "Let me look once more.\n\n" + self.CALL["content"]}
         history, bodies = self.reply(self.CALL, self.CALL, stray, {"content": "answer"})
         self.assertEqual(
             [m.role for m in history],
@@ -649,6 +627,21 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(history[-1].content, "answer")
         self.assertEqual(len(bodies), 4)
         self.assertNotIn("refused_call", history[-1].data)
+
+    def test_mistakes_go_back_to_the_model(self):
+        wrong = {"content": "@call get_current_time\nnow\n@end"}
+        history, bodies = self.reply(wrong, {"content": "answer"})
+        self.assertIn("parameter: value", history[2].content)
+        self.assertTrue(history[2].data["is_error"])
+        self.assertEqual(bodies[1]["messages"][2]["content"], wrong["content"])
+        self.assertEqual(history[-1].content, "answer")
+
+    def test_builtin_calls_are_explained(self):
+        native = {"function": {"name": "tool.get_current_time", "arguments": {}}}
+        history, bodies = self.reply({"tool_calls": [native]}, {"content": "answer"})
+        self.assertIn("as text", history[2].content)
+        self.assertIn("built-in", bodies[1]["messages"][2]["content"])
+        self.assertEqual(history[-1].content, "answer")
 
     def test_empty_reply_is_retried(self):
         history, bodies = self.reply({"thinking": "hm"}, {"content": "answer"})

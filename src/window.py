@@ -64,6 +64,8 @@ class Window(Adw.ApplicationWindow):
 
     def __init__(self, app):
         super().__init__(application=app)
+        if app.profile:
+            self.add_css_class("devel")
         self.app = app
         self.view = None
         self.views = {}  # conversation id -> ChatView; keeps replies running

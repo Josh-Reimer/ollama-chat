@@ -8,6 +8,7 @@ import re
 
 from gi.repository import Gio, GLib
 
+from .alf import encode_fields
 from .net import iter_lines, spawn
 
 log = logging.getLogger(__name__)
@@ -136,7 +137,7 @@ class McpServer:
             for part in result.get("content", [])
         )
         if not text and "structuredContent" in result:
-            text = json.dumps(result["structuredContent"])
+            text = encode_fields(result["structuredContent"])
         if result.get("isError"):
             raise McpError(text or "The tool failed")
         return text

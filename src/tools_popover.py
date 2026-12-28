@@ -25,15 +25,10 @@ class ToolsPopover(Gtk.Popover):
             margin_start=6,
             margin_end=6,
         )
-        usable = self.view.can_use_tools
         master = Adw.SwitchRow(
             title=_("_Use Tools in This Chat"),
-            subtitle=""
-            if usable
-            else _("This model cannot use tools. Pick another one to use them."),
             use_underline=True,
             active=self.view.tools_enabled,
-            sensitive=usable,
         )
         group = Adw.PreferencesGroup()
         group.add(master)
@@ -64,7 +59,7 @@ class ToolsPopover(Gtk.Popover):
                     title=server["name"], subtitle=_("MCP server"), use_markup=False
                 )
             )
-        tools.set_sensitive(usable and master.get_active())
+        tools.set_sensitive(master.get_active())
         box.append(tools)
 
         def toggled(row, _pspec):

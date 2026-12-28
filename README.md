@@ -1,5 +1,10 @@
 # Ollama Chat
 
+> **Experimental branch.** Models use tools through plain text instead of JSON, see
+> [Agent Line Format](docs/agent-line-format.md). `./run.sh` starts it next to an installed
+> version, with its own chats in `~/.local/share/ollama-chat-experiment`. Settings and API
+> keys are shared.
+
 A GNOME app for chatting with models on **Ollama Cloud**, a local **Ollama** server or
 **LM Studio** (or any server with an OpenAI-style API). It is written in Python with
 GTK 4 and libadwaita, and targets Debian 13 (GNOME 48) or later.
@@ -95,6 +100,7 @@ Chats, memories, personalities and MCP servers: `~/.local/share/ollama-chat/chat
 | Module | Purpose |
 |---|---|
 | `prompt.py` | Builds what is sent to the model |
+| `alf.py` | The text format for tools |
 | `engine.py` | Conversation loop: stream, run tools, repeat |
 | `providers.py` | Ollama and LM Studio APIs |
 | `tools.py`, `mcp.py` | Built-in tools and MCP client |

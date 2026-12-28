@@ -342,7 +342,7 @@ class AssistantRow(MessageRow):
                 _("Reasoning…") if self.active and not content else _("Reasoning")
             )
         self.text.set_text(content)
-        self.text.set_visible(bool(content))
+        self.text.set_visible(bool(content.strip()))
         for call in calls:
             if call["id"] not in self.cards:
                 card = ToolCard(call, self.view.tool_title(call["name"]))

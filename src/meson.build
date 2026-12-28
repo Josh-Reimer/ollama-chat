@@ -32,6 +32,7 @@ config_py = configure_file(
 install_data(
   config_py,
   '__init__.py',
+  'alf.py',
   'application.py',
   'chat_view.py',
   'dev_panel.py',

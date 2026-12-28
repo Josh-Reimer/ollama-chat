@@ -109,10 +109,6 @@ class DevPanel(Adw.Bin):
             f"━━ {label} · {len(text)} characters ━━\n{text}"
             for label, text in record.prompt.sections
         ] or ["No system message is sent."]
-        tools = [t["function"] for t in record.body.get("tools", [])]
-        if tools:
-            names = "\n".join(f"- {t['name']}: {t['description']}" for t in tools)
-            parts.append(f"━━ Tools · {len(tools)} ━━\n{names}")
         sent = sum(m["role"] != "system" for m in record.body["messages"])
         parts.append(f"━━ Conversation ━━\n{sent} messages")
         return "\n\n".join(parts)
@@ -124,7 +120,10 @@ class DevPanel(Adw.Bin):
             parts.append(f"Error: {record.error}")
         if record.stats:
             parts.append(to_json(record.stats))
-        parts.append("\n".join(record.raw) or "No response data.")
+        if record.output:
+            parts.append(f"━━ Text written by the model ━━\n{record.output}")
+        raw = "\n".join(record.raw) or "No response data."
+        parts.append(f"━━ Data from the server ━━\n{raw}")
         return "\n\n".join(parts)
 
     def _show_note(self):

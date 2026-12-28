@@ -6,6 +6,7 @@ import json
 import logging
 import time
 
+from . import alf
 from .net import NetError
 from .prompt import build_prompt, find_personality
 from .providers import ChatRequest
@@ -49,9 +50,12 @@ class Engine:
 
         use_memory = self.settings.get_boolean("memory-enabled")
         tools = {}
-        if not answer_now and model.supports("tools"):
+        wants_tools = conv.options.get("tools", False)
+        # Calls are plain text, so any model can try. Models that were never trained to
+        # use tools are only bothered with them when the user asks for it.
+        if wants_tools or model.supports("tools"):
             tools = await self.toolbox.available(
-                tools=conv.options.get("tools", False),
+                tools=wants_tools,
                 memory=use_memory and self.settings.get_boolean("memory-tools"),
             )
         prompt = build_prompt(
@@ -60,10 +64,12 @@ class Engine:
             find_personality(self.store, conv.personality)["prompt"],
             self.store.memories() if use_memory else (),
             self.settings.get_boolean("include-date"),
+            alf.describe_tools(tools.values()) if tools else "",
         )
+        prompt.messages = alf.encode_messages(prompt.messages)
         if answer_now:
-            # Without this note, models that are still searching ask for tools that
-            # are no longer offered. A user message works with every chat template.
+            # The tool list stays, as changing the start of the prompt would make a
+            # local server read everything again.
             prompt.messages.append({"role": "user", "content": ANSWER_NOW})
         options = {
             key: conv.options[key]
@@ -84,7 +90,6 @@ class Engine:
             ChatRequest(
                 conv.model,
                 prompt.messages,
-                [tool.definition() for tool in tools.values()],
                 think,
                 options,
             )
@@ -169,8 +174,9 @@ class Engine:
         content, thinking, calls = [], [], []
         saved = started = time.monotonic()
         stream = provider.stream(body, record.raw.append)
+        parser = alf.Parser(tools) if tools else None
         try:
-            async for kind, value in stream:
+            async for kind, value in _parse(stream, parser, record):
                 if kind == "stats":
                     message.data["stats"] = record.stats = value
                     value["total_seconds"] = time.monotonic() - started
@@ -205,7 +211,9 @@ class Engine:
 
     async def _call_tool(self, conv, history, call, tools, view):
         tool = tools.get(call["name"])
-        if tool is None:
+        if call.get("error"):
+            text, failed = f"Error: {call['error']}", True
+        elif tool is None:
             text, failed = f"Error: there is no tool named {call['name']}", True
         elif tool.sensitive and not await view.approve(tool, call["arguments"]):
             text, failed = "The user declined this tool call.", True
@@ -263,6 +271,28 @@ class Engine:
             record.emit("changed")
         lines = "".join(parts).strip().splitlines()
         return lines[-1].strip(" \"'*#“”.")[:80] if lines else None
+
+
+async def _parse(stream, parser, record):
+    """Find the tool calls in the text of a provider's stream."""
+    async for kind, value in stream:
+        if kind == "content":
+            record.output += value
+            if parser:
+                for event in parser.feed(value):
+                    yield event
+                if parser.done:
+                    return
+                continue
+        elif kind == "builtin_call":
+            record.output += f"\n(built-in function call: {value})\n"
+            if parser:
+                yield "tool_call", alf.refuse_builtin_call(value)
+            continue
+        elif kind == "stats" and parser:
+            for event in parser.finish():
+                yield event
+        yield kind, value
 
 
 def _is_complete(message):

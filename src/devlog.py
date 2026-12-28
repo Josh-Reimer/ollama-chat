@@ -26,6 +26,7 @@ class RequestRecord(GObject.Object):
         self.rendered = None  # exact templated prompt, when the server reveals it
         self.render_note = ""
         self.raw = []
+        self.output = ""  # the text the model wrote, including tool calls
         self.stats = {}
         self.error = ""
         self.time = time.time()
@@ -46,11 +47,7 @@ class RequestRecord(GObject.Object):
                 text += f"\n[{len(message['images'])} image(s)]"
             if message.get("thinking"):
                 text = f"(thinking) {message['thinking']}\n{text}"
-            for call in message.get("tool_calls", []):
-                text += "\n→ " + json.dumps(call["function"], ensure_ascii=False)
             blocks.append(f"━━ {message['role']} ━━\n{text}")
-        if self.body.get("tools"):
-            blocks.append("━━ tools ━━\n" + to_json(self.body["tools"]))
         return "\n\n".join(blocks)
 
 

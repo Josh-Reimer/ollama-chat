@@ -25,14 +25,22 @@ class Application(Adw.Application):
     __gsignals__ = {"models-changed": (GObject.SignalFlags.RUN_FIRST, None, ())}
 
     def __init__(self):
-        super().__init__(application_id=APP_ID, resource_base_path=RESOURCE_PATH)
+        # Lets an experimental version run next to the installed one, with its own chats.
+        self.profile = os.environ.get("OLLAMA_CHAT_PROFILE", "")
+        super().__init__(
+            application_id=".".join(filter(None, [APP_ID, self.profile])),
+            resource_base_path=RESOURCE_PATH,
+        )
         self.window = None
         self.models_loaded = False
 
     def do_startup(self):
         Adw.Application.do_startup(self)
         GLib.set_application_name(_("Ollama Chat"))
-        folder = os.path.join(GLib.get_user_data_dir(), "ollama-chat")
+        folder = os.path.join(
+            GLib.get_user_data_dir(),
+            "-".join(filter(None, ["ollama-chat", self.profile])),
+        )
         os.makedirs(folder, mode=0o700, exist_ok=True)
 
         self.settings = Gio.Settings.new(APP_ID)

@@ -3,7 +3,6 @@
 
 import json
 import time
-import uuid
 from dataclasses import dataclass, field
 from gettext import gettext as _
 
@@ -30,7 +29,6 @@ class Model:
 class ChatRequest:
     model: str
     messages: list
-    tools: list = field(default_factory=list)
     think: object = None  # None, bool or "low"/"medium"/"high"
     options: dict = field(default_factory=dict)  # temperature, top_p, num_ctx
 
@@ -131,18 +129,7 @@ class OllamaProvider(Provider):
                 model.context_length = value
 
     def build_body(self, request):
-        messages = []
-        for message in request.messages:
-            entry = {k: v for k, v in message.items() if k != "tool_call_id"}
-            if "tool_calls" in entry:
-                entry["tool_calls"] = [
-                    {"function": {"name": c["name"], "arguments": c["arguments"]}}
-                    for c in entry["tool_calls"]
-                ]
-            messages.append(entry)
-        body = {"model": request.model, "messages": messages, "stream": True}
-        if request.tools:
-            body["tools"] = request.tools
+        body = {"model": request.model, "messages": request.messages, "stream": True}
         if request.think is not None:
             body["think"] = request.think
         options = dict(request.options)
@@ -153,7 +140,7 @@ class OllamaProvider(Provider):
         return body
 
     async def stream(self, body, on_raw=None):
-        """Yield (kind, value): thinking, content, tool_call or stats."""
+        """Yield (kind, value): thinking, content, builtin_call or stats."""
         finished = False
         async for line in self.http.lines(self.chat_url, body, self.headers):
             if not line.strip():
@@ -169,16 +156,7 @@ class OllamaProvider(Provider):
             if message.get("content"):
                 yield "content", message["content"]
             for call in message.get("tool_calls") or []:
-                function = call.get("function") or {}
-                yield (
-                    "tool_call",
-                    {
-                        # Older servers send no id; one is needed to match results.
-                        "id": call.get("id") or "call_" + uuid.uuid4().hex[:8],
-                        "name": function.get("name", ""),
-                        "arguments": function.get("arguments") or {},
-                    },
-                )
+                yield "builtin_call", (call.get("function") or {}).get("name", "")
             if data.get("done"):
                 finished = True
                 seconds = data.get("eval_duration", 0) / 1e9
@@ -278,20 +256,6 @@ class LMStudioProvider(Provider):
                     }
                     for image in message["images"]
                 ]
-            if message.get("tool_calls"):
-                entry["tool_calls"] = [
-                    {
-                        "id": c["id"],
-                        "type": "function",
-                        "function": {
-                            "name": c["name"],
-                            "arguments": json.dumps(c["arguments"]),
-                        },
-                    }
-                    for c in message["tool_calls"]
-                ]
-            if message["role"] == "tool":
-                entry["tool_call_id"] = message["tool_call_id"]
             messages.append(entry)
         body = {
             "model": request.model,
@@ -299,8 +263,6 @@ class LMStudioProvider(Provider):
             "stream": True,
             "stream_options": {"include_usage": True},
         }
-        if request.tools:
-            body["tools"] = request.tools
         if isinstance(request.think, str):
             body["reasoning_effort"] = request.think
         for key in ("temperature", "top_p"):  # context size is set when loading
@@ -309,7 +271,6 @@ class LMStudioProvider(Provider):
         return body
 
     async def stream(self, body, on_raw=None):
-        calls = {}
         usage = {}
         reason = ""
         first = None
@@ -338,31 +299,13 @@ class LMStudioProvider(Provider):
                     yield "thinking", thinking
                 if delta.get("content"):
                     yield "content", delta["content"]
-                for part in delta.get("tool_calls") or []:
-                    call = calls.setdefault(
-                        part.get("index", 0), {"id": "", "name": "", "arguments": ""}
-                    )
-                    function = part.get("function") or {}
-                    call["id"] = part.get("id") or call["id"]
-                    call["name"] = function.get("name") or call["name"]
-                    call["arguments"] += function.get("arguments") or ""
+                for call in delta.get("tool_calls") or []:
+                    if name := (call.get("function") or {}).get("name"):
+                        yield "builtin_call", name
                 reason = choice.get("finish_reason") or reason
         if not reason:
             raise NetError(
                 _("The connection closed before the reply was complete"), 500
-            )
-        for call in calls.values():
-            try:
-                arguments = json.loads(call["arguments"] or "{}")
-            except ValueError:
-                arguments = {"_invalid_json": call["arguments"]}
-            yield (
-                "tool_call",
-                {
-                    "id": call["id"] or "call_" + uuid.uuid4().hex[:8],
-                    "name": call["name"],
-                    "arguments": arguments,
-                },
             )
         tokens = usage.get("completion_tokens", 0)
         seconds = time.monotonic() - first if first else 0
